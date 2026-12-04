@@ -25,6 +25,14 @@
               ],
               "outputHashing": "all"
             },
+            "docker": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/core/config/api.config.ts",
+                  "with": "src/app/core/config/api.config.docker.ts"
+                }
+              ]
+            },
             "development": {
               "optimization": false,
               "sourceMap": true,

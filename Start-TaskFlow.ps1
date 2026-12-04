@@ -1,7 +1,8 @@
 param(
     [switch]$InitializeOnly,
     [switch]$CopyDemoClaimCode,
-    [switch]$ConfigureDatabasePassword
+    [switch]$ConfigureDatabasePassword,
+    [switch]$Docker
 )
 
 $ErrorActionPreference = 'Stop'
@@ -204,6 +205,12 @@ try {
     }
 
     $env:DATABASE_PASSWORD = $password
+    $env:TASKFLOW_LOCAL_SECRETS = $secretsPath.Replace('\', '/')
+    if ($Docker) {
+        & docker compose -f compose.yaml -f compose.docker.yaml up --build -d --wait
+        exit $LASTEXITCODE
+    }
+
     & docker compose up -d postgres
     if ($LASTEXITCODE -ne 0) {
         throw 'Docker Compose could not start PostgreSQL.'
@@ -221,7 +228,6 @@ try {
     }
 
     Set-Location -LiteralPath $backend
-    $env:TASKFLOW_LOCAL_SECRETS = $secretsPath.Replace('\', '/')
     & mvn.cmd spring-boot:run
     exit $LASTEXITCODE
 }

@@ -1,0 +1,67 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "127.0.0.1:${TASKFLOW_WEB_PORT:-8088}:8080"
+    networks:
+      - web
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "3", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 4s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/taskflow
+      SPRING_CONFIG_IMPORT: "file:/run/secrets/taskflow-local[.properties],configtree:/run/secrets/database/"
+    secrets:
+      - taskflow-local
+      - source: database-password
+        target: /run/secrets/database/DATABASE_PASSWORD
+    networks:
+      - web
+      - data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # The security filter returns 401 once the API and Flyway have started.
+      test: ["CMD-SHELL", "wget -S -T 3 -O /dev/null http://127.0.0.1:8080/api/tasks 2>&1 | grep -Eq 'HTTP/1[.]1 401'"]
+      start_period: 30s
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: !reset null
+      POSTGRES_PASSWORD_FILE: /run/secrets/database-password
+    secrets:
+      - database-password
+    ports: !reset []
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      start_period: 10s
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+networks:
+  web:
+  data:
+    internal: true
+
+secrets:
+  taskflow-local:
+    file: "${TASKFLOW_LOCAL_SECRETS:?Run Start-TaskFlow.ps1 to load the private configuration}"
+  database-password:
+    environment: DATABASE_PASSWORD

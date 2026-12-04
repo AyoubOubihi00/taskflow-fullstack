@@ -1,0 +1,11 @@
+**
+!angular.json
+!package.json
+!package-lock.json
+!tsconfig.json
+!nginx.conf
+!src
+!src/**
+**/.env*
+**/node_modules
+**/*.pgdump
