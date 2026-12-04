@@ -48,6 +48,14 @@
             "development": { "buildTarget": "taskflow:build:development" }
           },
           "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "runner": "vitest",
+            "tsConfig": "tsconfig.spec.json",
+            "coverageReporters": ["text", "html", "json-summary"]
+          }
         }
       }
     }

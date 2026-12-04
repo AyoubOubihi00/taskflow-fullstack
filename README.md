@@ -87,6 +87,21 @@ Arrêter l'application avant de changer de mode de démarrage.
 
 ## Tests
 
+### Frontend
+
+Depuis la racine du dépôt, ces commandes installent les dépendances et lancent les tests Angular sans mode interactif.
+
+```powershell
+cd frontend
+npm ci
+npm test
+npm run test:coverage
+```
+
+Le rapport HTML de couverture est généré dans `frontend/coverage/taskflow/index.html`.
+
+### Backend
+
 Le backend dispose de 32 tests automatisés couvrant l'authentification, les opérations CRUD, la validation des données et l'isolation des utilisateurs.
 
 ```powershell
